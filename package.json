@@ -21,7 +21,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/egoist/devdocs-desktop.git"
+    "url": "git+https://github.com/legendecas/devdocs-desktop.git"
   },
   "keywords": [
     "devdocs",
@@ -29,9 +29,9 @@
     "electron"
   ],
   "bugs": {
-    "url": "https://github.com/egoist/devdocs-desktop/issues"
+    "url": "https://github.com/legendecas/devdocs-desktop/issues"
   },
-  "homepage": "https://github.com/egoist/devdocs-desktop#readme",
+  "homepage": "https://github.com/legendecas/devdocs-desktop#readme",
   "devDependencies": {
     "@egoist/prettier-config": "^0.1.0",
     "electron": "^42.3.3",
