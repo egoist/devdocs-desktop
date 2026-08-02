@@ -21,7 +21,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/egoist/devdocs-desktop.git"
+    "url": "git+https://github.com/legendecas/devdocs-desktop.git"
   },
   "keywords": [
     "devdocs",
@@ -29,35 +29,17 @@
     "electron"
   ],
   "bugs": {
-    "url": "https://github.com/egoist/devdocs-desktop/issues"
+    "url": "https://github.com/legendecas/devdocs-desktop/issues"
   },
-  "homepage": "https://github.com/egoist/devdocs-desktop#readme",
+  "homepage": "https://github.com/legendecas/devdocs-desktop#readme",
   "devDependencies": {
     "@egoist/prettier-config": "^0.1.0",
-    "dotenv": "^8.2.0",
-    "electron": "^12.0.4",
-    "electron-builder": "^22.10.5",
-    "electron-devtools-installer": "^3.2.0",
-    "electron-notarize": "^1.0.0",
-    "eslint-config-rem": "^4.0.0",
-    "minimist": "^1.2.0",
+    "dotenv": "^16.6.1",
+    "electron": "^42.3.3",
+    "electron-builder": "^26.0.0",
+    "globals": "^17.3.0",
     "prettier": "^1.19.1",
-    "xo": "^0.27.2"
-  },
-  "xo": {
-    "extends": "rem",
-    "envs": [
-      "browser"
-    ],
-    "rules": {
-      "guard-for-in": 0,
-      "max-params": [
-        "error",
-        5
-      ],
-      "import/order": "off",
-      "comma-dangle": "off"
-    }
+    "xo": "^2.0.0"
   },
   "build": {
     "appId": "sh.egoist.devdocs",
@@ -72,7 +54,11 @@
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
-      "entitlementsInherit": "build/entitlements.mac.plist"
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": false,
+      "extendInfo": {
+        "AppleWindowTabbingMode": "always"
+      }
     },
     "win": {
       "target": [

@@ -5,20 +5,16 @@ const {
   BrowserWindow,
   dialog
 } = require('electron')
-const axios = require('axios')
-const semverCompare = require('semver-compare')
-const { configDir, toggleGlobalShortcut } = require('./utils')
-const config = require('./config')
-const pkg = require('./package')
+const { configDir, toggleGlobalShortcut } = require('./utils.js')
+const config = require('./config.js')
+const pkg = require('./package.json')
 
 function sendAction(action, ...args) {
   const [win] = BrowserWindow.getAllWindows()
-
-  if (process.platform === 'darwin') {
+  if (win) {
     win.restore()
+    win.webContents.send(action, ...args)
   }
-
-  win.webContents.send(action, ...args)
 }
 
 function updateMenu(opts) {
@@ -38,14 +34,14 @@ function createMenu(opts) {
       submenu: [
         {
           label: 'Custom CSS',
-          click() {
-            shell.openItem(configDir('custom.css'))
+          async click() {
+            shell.openPath(configDir('custom.css'))
           }
         },
         {
           label: 'Custom JS',
-          click() {
-            shell.openItem(configDir('custom.js'))
+          async click() {
+            shell.openPath(configDir('custom.js'))
           }
         },
         {
@@ -74,38 +70,101 @@ function createMenu(opts) {
     async click(item, focusedWindow) {
       if (!focusedWindow) return
 
-      const api =
-        'https://api.github.com/repos/egoist/devdocs-desktop/releases/latest'
-      const latest = await axios.get(api).then(res => res.data)
-
-      if (semverCompare(latest.tag_name.slice(1), pkg.version) === 1) {
-        dialog.showMessageBox(
-          focusedWindow,
-          {
-            type: 'info',
-            message: 'New updates!',
-            detail: `A new release (${latest.tag_name}) is available, view more details?`,
-            buttons: ['OK', 'Cancel'],
-            defaultId: 0
-          },
-          selected => {
-            if (selected === 0) {
-              shell.openExternal(
-                'https://github.com/egoist/devdocs-desktop/releases/latest'
-              )
-            }
-          }
+      try {
+        const res = await fetch(
+          'https://api.github.com/repos/egoist/devdocs-desktop/releases/latest',
+          { headers: { Accept: 'application/vnd.github.v3+json' } }
         )
-      } else {
+        const latest = await res.json()
+
+        if (compareSemver(latest.tag_name.slice(1), pkg.version) === 1) {
+          const { response } = await dialog.showMessageBox(
+            focusedWindow,
+            {
+              type: 'info',
+              message: 'New update available!',
+              detail: 'A new release (' + latest.tag_name + ') is available.',
+              buttons: ['View on GitHub', 'Cancel'],
+              defaultId: 0
+            }
+          )
+          if (response === 0) {
+            shell.openExternal(
+              'https://github.com/egoist/devdocs-desktop/releases/latest'
+            )
+          }
+        } else {
+          dialog.showMessageBox(focusedWindow, {
+            message: 'No updates',
+            detail: 'v' + pkg.version + ' is the latest version.'
+          })
+        }
+      } catch {
         dialog.showMessageBox(focusedWindow, {
-          message: 'No updates!',
-          detail: `v${pkg.version} is already the latest version.`
+          message: 'Update check failed',
+          detail: 'Could not reach GitHub. Try again later.',
         })
       }
     }
   }
 
   const template = [
+    {
+      label: 'DevDocs',
+      submenu: [
+        {
+          role: 'about'
+        },
+        checkForUpdates,
+        {
+          type: 'separator'
+        },
+        ...preferences,
+        {
+          role: 'services',
+          submenu: []
+        },
+        {
+          type: 'separator'
+        },
+        {
+          role: 'hide'
+        },
+        {
+          role: 'hideothers'
+        },
+        {
+          role: 'unhide'
+        },
+        {
+          type: 'separator'
+        },
+        {
+          role: 'quit'
+        }
+      ]
+    },
+    {
+      label: 'File',
+      submenu: [
+        {
+          label: 'New Tab',
+          accelerator: 'CmdOrCtrl+T',
+          click() {
+            const win = BrowserWindow.getFocusedWindow()
+            if (win) win.emit('new-window-for-tab')
+          }
+        },
+        {
+          label: 'Close Tab',
+          accelerator: 'CmdOrCtrl+W',
+          click() {
+            const win = BrowserWindow.getFocusedWindow()
+            if (win) win.close()
+          }
+        }
+      ]
+    },
     {
       label: 'Edit',
       submenu: [
@@ -135,6 +194,20 @@ function createMenu(opts) {
         },
         {
           role: 'selectall'
+        },
+        {
+          type: 'separator'
+        },
+        {
+          label: 'Speech',
+          submenu: [
+            {
+              role: 'startspeaking'
+            },
+            {
+              role: 'stopspeaking'
+            }
+          ]
         }
       ]
     },
@@ -184,8 +257,7 @@ function createMenu(opts) {
         },
         {
           label: 'Toggle Developer Tools',
-          accelerator:
-            process.platform === 'darwin' ? 'Alt+Command+I' : 'Ctrl+Shift+I',
+          accelerator: 'Alt+Command+I',
           click(item, focusedWindow) {
             if (focusedWindow) focusedWindow.webContents.toggleDevTools()
           }
@@ -193,117 +265,34 @@ function createMenu(opts) {
       ]
     },
     {
-      role: 'window',
+      role: 'window'
+    },
+    {
+      role: 'help',
       submenu: [
         {
-          role: 'minimize'
-        },
-        {
-          role: 'close'
+          label: 'Report Issues',
+          click() {
+            shell.openExternal(
+              'http://github.com/egoist/devdocs-desktop/issues/new'
+            )
+          }
         }
       ]
     }
   ]
 
-  if (process.platform === 'darwin') {
-    template.unshift({
-      label: 'DevDocs',
-      submenu: [
-        {
-          role: 'about'
-        },
-        checkForUpdates,
-        {
-          type: 'separator'
-        },
-        ...preferences,
-        {
-          role: 'services',
-          submenu: []
-        },
-        {
-          type: 'separator'
-        },
-        {
-          role: 'hide'
-        },
-        {
-          role: 'hideothers'
-        },
-        {
-          role: 'unhide'
-        },
-        {
-          type: 'separator'
-        },
-        {
-          role: 'quit'
-        }
-      ]
-    })
-    // Edit menu.
-    template[1].submenu.push(
-      {
-        type: 'separator'
-      },
-      {
-        label: 'Speech',
-        submenu: [
-          {
-            role: 'startspeaking'
-          },
-          {
-            role: 'stopspeaking'
-          }
-        ]
-      }
-    )
-    // Window menu.
-    template[3].submenu = [
-      {
-        label: 'Close',
-        accelerator: 'CmdOrCtrl+W',
-        role: 'close'
-      },
-      {
-        label: 'Minimize',
-        accelerator: 'CmdOrCtrl+M',
-        role: 'minimize'
-      },
-      {
-        label: 'Zoom',
-        role: 'zoom'
-      },
-      {
-        type: 'separator'
-      },
-      {
-        label: 'Bring All to Front',
-        role: 'front'
-      }
-    ]
-  } else {
-    template.push({
-      label: 'Preferences',
-      submenu: [...preferences[0].submenu, preferences[1], checkForUpdates]
-    })
-  }
-
-  template.push({
-    role: 'help',
-    submenu: [
-      {
-        label: 'Report Issues',
-        click() {
-          shell.openExternal(
-            'http://github.com/egoist/devdocs-desktop/issues/new'
-          )
-        }
-      }
-    ]
-  })
-
   return Menu.buildFromTemplate(template)
+}
+
+function compareSemver(a, b) {
+  const pa = a.split('.').map(Number)
+  const pb = b.split('.').map(Number)
+  for (let i = 0; i < 3; i++) {
+    if (pa[i] > pb[i]) return 1
+    if (pa[i] < pb[i]) return -1
+  }
+  return 0
 }
 
 module.exports = createMenu
