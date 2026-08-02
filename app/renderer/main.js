@@ -1,4 +1,4 @@
-;(async function () {
+(async function () {
   var api = window.electronAPI
 
   // Ensure custom CSS/JS files exist
@@ -21,7 +21,7 @@
     if (webview && webview.__ready) {
       if (url.indexOf('devdocs://') === 0) {
         var route = url.replace('devdocs://', '')
-        var match = route.match(/^search\/(.+)$/)
+        var match = route.match(/^search\/(.+)$/v)
         if (match) {
           webview.src = 'https://devdocs.io/#q=' + encodeURIComponent(match[1])
         }
@@ -92,11 +92,7 @@
         if (e.channel === 'switch-mode') {
           var m = e.args[0]
           await api.setConfig('mode', m)
-          if (m === 'dark') {
-            document.body.classList.add('is-dark-mode')
-          } else {
-            document.body.classList.remove('is-dark-mode')
-          }
+          document.body.classList.toggle('is-dark-mode', m === 'dark')
         } else if (e.channel === 'zoom-changed') {
           await api.setConfig('zoomFactor', e.args[0])
         }

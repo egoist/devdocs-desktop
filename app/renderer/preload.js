@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.body.append(style)
 
   // Detect initial dark mode
-  if (/dark=1;/.test(document.cookie)) {
+  if (/dark=1;/v.test(document.cookie)) {
     ipcRenderer.sendToHost('switch-mode', 'dark')
   } else {
     ipcRenderer.sendToHost('switch-mode', 'light')

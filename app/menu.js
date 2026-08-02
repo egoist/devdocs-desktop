@@ -5,9 +5,9 @@ const {
   BrowserWindow,
   dialog
 } = require('electron')
-const { configDir, toggleGlobalShortcut } = require('./utils')
-const config = require('./config')
-const pkg = require('./package')
+const { configDir, toggleGlobalShortcut } = require('./utils.js')
+const config = require('./config.js')
+const pkg = require('./package.json')
 
 function sendAction(action, ...args) {
   const [win] = BrowserWindow.getAllWindows()
@@ -99,7 +99,7 @@ function createMenu(opts) {
             detail: 'v' + pkg.version + ' is the latest version.'
           })
         }
-      } catch (_) {
+      } catch {
         dialog.showMessageBox(focusedWindow, {
           message: 'Update check failed',
           detail: 'Could not reach GitHub. Try again later.',

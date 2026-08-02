@@ -1,7 +1,7 @@
 require('dotenv').config()
 const { notarize } = require('electron-notarize')
 
-module.exports = context => {
+function notarizeApp(context) {
   const { electronPlatformName, appOutDir } = context
   if (electronPlatformName !== 'darwin') {
     return
@@ -16,3 +16,5 @@ module.exports = context => {
     appleIdPassword: process.env.APPLEIDPASS
   })
 }
+
+module.exports = notarizeApp

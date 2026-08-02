@@ -1,11 +1,10 @@
-const path = require('path')
+const path = require('node:path')
 const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron')
-const debug = require('debug')('devdocs-desktop:index')
-const createMenu = require('./menu')
-const config = require('./config')
-const tray = require('./tray')
-const updater = require('./updater')
-const { toggleGlobalShortcut } = require('./utils')
+const createMenu = require('./menu.js')
+const config = require('./config.js')
+const tray = require('./tray.js')
+const updater = require('./updater.js')
+const { toggleGlobalShortcut } = require('./utils.js')
 
 app.setAppUserModelId('sh.egoist.devdocs')
 
@@ -30,9 +29,7 @@ app.on('second-instance', () => {
 
 // --- IPC handlers ---
 
-ipcMain.handle('config:get', (_event, key) => {
-  return config.get(key)
-})
+ipcMain.handle('config:get', (_event, key) => config.get(key))
 
 ipcMain.handle('config:set', (_event, key, value) => {
   config.set(key, value)
@@ -54,19 +51,19 @@ ipcMain.handle('dialog:messageBox', async (event, options) => {
 })
 
 ipcMain.handle('fs:readFile', (_event, filePath) => {
-  const fs = require('fs')
+  const fs = require('node:fs')
   return fs.readFileSync(filePath, 'utf8')
 })
 
 ipcMain.handle('fs:writeFile', (_event, filePath, data) => {
-  const fs = require('fs')
-  const path = require('path')
+  const fs = require('node:fs')
+  const path = require('node:path')
   fs.mkdirSync(path.dirname(filePath), { recursive: true })
   fs.writeFileSync(filePath, data, 'utf8')
 })
 
 ipcMain.handle('fs:exists', (_event, filePath) => {
-  const fs = require('fs')
+  const fs = require('node:fs')
   return fs.existsSync(filePath)
 })
 
@@ -260,7 +257,7 @@ function buildContextMenu(params, webContents) {
     if (template.length > 0) template.push({ type: 'separator' })
     template.push({
       label: 'Inspect Element',
-      click: () => {
+      click() {
         if (webContents.isDevToolsOpened()) {
           webContents.devToolsWebContents.focus()
         } else {

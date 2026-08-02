@@ -1,7 +1,7 @@
-const os = require('os')
-const path = require('path')
+const os = require('node:os')
+const path = require('node:path')
 const { globalShortcut } = require('electron')
-const config = require('./config')
+const config = require('./config.js')
 
 const home = os.homedir()
 

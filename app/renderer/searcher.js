@@ -5,7 +5,7 @@ window.Searcher = class Searcher {
   }
 
   on(event, fn) {
-    (this._listeners[event] = this._listeners[event] || []).push(fn)
+    (this._listeners[event] ||= []).push(fn)
   }
 
   _emit(event) {
@@ -80,7 +80,7 @@ window.Searcher = class Searcher {
   }
 
   _findPrev(value, opts) {
-    if (value) this.target.findInPage(value, Object.assign({ forward: false }, opts))
+    if (value) this.target.findInPage(value, { forward: false, ...opts })
     return this
   }
 
